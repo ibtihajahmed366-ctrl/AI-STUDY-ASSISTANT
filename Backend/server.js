@@ -37,9 +37,16 @@ if (FRONTEND_DIR) {
 // Centralized error handler — must be registered last.
 app.use(errorHandler);
 
-app.listen(PORT, function () {
-  console.log('AI Study Assistant backend running on http://localhost:' + PORT);
-  if (!process.env.OPENROUTER_API_KEY) {
-    console.warn('WARNING: OPENROUTER_API_KEY is not set. Add it to backend/.env (see .env.example).');
-  }
-});
+if (!process.env.OPENROUTER_API_KEY) {
+  console.warn('WARNING: OPENROUTER_API_KEY is not set. Add it to backend/.env (or to the Environment Variables on your host).');
+}
+
+// Locally ("npm start") this starts a normal server. On Vercel the file is
+// imported instead, and Vercel uses the exported app.
+if (require.main === module) {
+  app.listen(PORT, function () {
+    console.log('AI Study Assistant backend running on http://localhost:' + PORT);
+  });
+}
+
+module.exports = app;
