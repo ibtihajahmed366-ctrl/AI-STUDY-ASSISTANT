@@ -22,7 +22,6 @@
 
 const fs = require('fs/promises');
 const path = require('path');
-const { PDFParse } = require('pdf-parse');
 const mammoth = require('mammoth');
 const JSZip = require('jszip');
 
@@ -31,6 +30,18 @@ class ExtractionError extends Error {
     super(message);
     this.name = 'ExtractionError';
     this.status = status;
+  }
+}
+
+// The PDF library is loaded only when a PDF is uploaded. If it cannot start on
+// a particular server, only PDF uploads are affected; the rest of the app
+// (and /api/health) keeps working.
+function loadPdfParser() {
+  try {
+    return require('pdf-parse').PDFParse;
+  } catch (err) {
+    console.error('[documentService] Could not load the PDF library:', err.message);
+    throw new ExtractionError('PDF reading is not available on this server right now. Please try a DOCX, PPTX or TXT file.', 503);
   }
 }
 
@@ -64,6 +75,7 @@ function finish(rawText) {
 }
 
 async function extractPdf(filePath) {
+  const PDFParse = loadPdfParser();
   const buffer = await fs.readFile(filePath);
   const parser = new PDFParse({ data: buffer });
   try {
