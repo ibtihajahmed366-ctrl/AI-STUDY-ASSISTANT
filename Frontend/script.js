@@ -181,7 +181,7 @@
   /* ---------------- Backend connection ----------------
      Change this if the backend isn't running on localhost:5000
      (see backend/.env.example for the server-side PORT). */
-  const API_BASE_URL = 'http://localhost:5000';
+  const API_BASE_URL = 'https://ai-study-assistant-trzx.vercel.app';
 
   // Holds the last AI response for the currently open feature, in the
   // same shape the render* functions below expect:
